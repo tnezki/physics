@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physics 5.3.2 | Collision Carts</title>
+<style>
+:root{--ink:#17324d;--text:#2b4456;--muted:#617788;--red:#bc542b;--blue:#236d62;--line:#d1e0e7;--bg:#edf3f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.43 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text)}header{background:var(--ink);color:white;padding:15px max(15px,calc((100vw - 1100px)/2))}header h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.4px}header p{margin:3px 0 0;font-size:13px;color:#d6e5ed}
+main{max-width:1100px;padding:15px;margin:0 auto}.panel{background:white;border:1px solid #d8e4ea;border-radius:13px;padding:17px 20px;margin-bottom:14px;box-shadow:0 3px 14px #16314a0b}
+label{cursor:pointer}.mode-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}.mode-row .mode-label{font-weight:800;color:var(--ink);font-size:15px;margin-right:4px}.modes{display:flex;flex-wrap:wrap;gap:7px}.mode{position:relative}.mode input{position:absolute;opacity:0;width:1px;height:1px}.mode span{display:block;padding:9px 12px;background:#f7fafb;border:1px solid #c5d9e2;border-radius:8px;font-weight:750;font-size:13px}.mode input:checked+span{background:#175e66;color:white;border-color:#175e66}.mode input:focus-visible+span{outline:3px solid #eab173;outline-offset:2px}.mode-note{font-size:12px;color:var(--muted);margin:9px 0 3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.cart-settings{padding:14px 16px;background:#f8fafb;border:1px solid #d5e3e9;border-radius:10px}.cart-settings.red{border-top:4px solid var(--red)}.cart-settings.blue{border-top:4px solid var(--blue)}h2{font-size:18px;color:var(--ink);margin:0 0 10px}.setting{margin:12px 0 17px}.setting:last-child{margin-bottom:3px}.setting label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:750;font-size:14px}.setting output{font-weight:800;color:#1b5b70;font-variant-numeric:tabular-nums}.setting input{width:100%;height:30px;accent-color:var(--blue);touch-action:pan-y;cursor:pointer}
+#track{border:1px solid #cadce4;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f5fafb,#e9f4f7)}#track svg{display:block;width:100%;height:auto}#controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0 3px}button{border:1px solid #a9c0cf;background:#fff;border-radius:8px;color:var(--ink);font:inherit;font-weight:750;cursor:pointer;padding:9px 17px;min-height:43px}button.primary{background:#185e68;border-color:#185e68;color:#fff;min-width:140px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #e9af74;outline-offset:2px}#status{color:#426477;font-size:13px;margin:10px 1px 0;min-height:22px}#results{display:none;background:#f2f8f5;border-left:4px solid var(--blue);padding:10px 13px;margin:11px 0 0;border-radius:0 7px 7px 0;font-size:14px}#results strong{color:#18564d}.stats{display:flex;flex-wrap:wrap;gap:6px 28px;font-variant-numeric:tabular-nums}.stats span{white-space:nowrap}.hint{font-size:12px;color:#647b89;margin:9px 1px 0}footer{font-size:11px;color:#648093;text-align:center;padding:1px 15px 19px}
+@media(max-width:670px){.grid{grid-template-columns:1fr}.panel{padding:13px 14px}.mode-row{gap:7px}.modes{width:100%}.mode{flex:1}.mode span{text-align:center;padding:9px 6px;font-size:12px}h2{font-size:16px}}
+</style></head>
+<body><header><h1>Collision Carts</h1><p>Physics 5.3.2 · Choose the collision, set masses and starting velocities, then run.</p></header>
+<main>
+<section class="panel" aria-label="Cart controls">
+<div class="mode-row"><div class="mode-label">Collision type</div><div class="modes" role="group" aria-label="Collision type">
+<label class="mode"><input type="radio" name="mode" value="elastic" checked><span>Elastic · bounce</span></label>
+<label class="mode"><input type="radio" name="mode" value="stick"><span>Inelastic · stick</span></label>
+<label class="mode"><input type="radio" name="mode" value="partial"><span>Collision · partial bounce</span></label>
+</div></div>
+<p class="mode-note" id="modeNote">Elastic: an ideal rebound. The carts separate and total momentum is conserved.</p>
+<div class="grid"><div class="cart-settings red"><h2>Red cart · starts on left</h2><div class="setting"><label for="mr">Mass <output id="mrout">1.00 kg</output></label><input id="mr" type="range" min="0.25" max="5" step="0.25" value="1"></div><div class="setting"><label for="vr">Starting velocity <output id="vrout">+2.0 m/s</output></label><input id="vr" type="range" min="-5" max="5" step="0.5" value="2"></div></div>
+<div class="cart-settings blue"><h2>Blue cart · starts on right</h2><div class="setting"><label for="mb">Mass <output id="mbout">1.00 kg</output></label><input id="mb" type="range" min="0.25" max="5" step="0.25" value="1"></div><div class="setting"><label for="vb">Starting velocity <output id="vbout">0.0 m/s</output></label><input id="vb" type="range" min="-5" max="5" step="0.5" value="0"></div></div></div>
+</section>
+<section class="panel" aria-label="Collision track"><div id="track"><svg viewBox="0 0 920 248" role="img" aria-label="Animated red and blue carts moving and colliding on a virtual track"><defs><pattern id="paper" width="60" height="48" patternUnits="userSpaceOnUse"><path d="M60 0 H0 V48" fill="none" stroke="#c9dee5" stroke-width="1"/></pattern></defs><rect width="920" height="248" fill="url(#paper)"/><text x="25" y="34" font-size="21" font-weight="780" fill="#17324d">Virtual track · right is positive →</text><rect x="32" y="189" width="856" height="8" rx="4" fill="#9ab6c3"/>
+<g id="redCart"><rect width="110" height="62" rx="9" fill="#b9542a"/><rect x="91" y="8" width="18" height="44" rx="3" fill="#a34626"/><circle cx="26" cy="68" r="10" fill="#27495e"/><circle cx="84" cy="68" r="10" fill="#27495e"/><text x="55" y="39" text-anchor="middle" font-size="23" font-weight="780" fill="white">RED</text></g>
+<g id="blueCart"><rect width="110" height="62" rx="9" fill="#236d62"/><rect x="1" y="8" width="18" height="44" rx="3" fill="#1b594f"/><circle cx="26" cy="68" r="10" fill="#27495e"/><circle cx="84" cy="68" r="10" fill="#27495e"/><text x="55" y="39" text-anchor="middle" font-size="23" font-weight="780" fill="white">BLUE</text></g>
+<text id="redVel" x="0" y="109" text-anchor="middle" font-size="22" font-weight="800" fill="#9b4428"></text><text id="blueVel" x="0" y="109" text-anchor="middle" font-size="22" font-weight="800" fill="#1b665d"></text>
+<text x="26" y="229" font-size="22" font-weight="750" fill="#42677d">−</text><text x="874" y="229" font-size="22" font-weight="750" fill="#42677d">+</text></svg></div>
+<div id="controls"><button id="run" class="primary" type="button">Run collision</button><button id="pause" type="button" disabled>Pause</button><button id="reset" type="button">Reset view</button></div><div id="status" role="status">Set up your trial, then run the collision.</div>
+<div id="results" aria-live="polite"><div class="stats"><span><strong>Red final:</strong> <span id="outR"></span></span><span><strong>Blue final:</strong> <span id="outB"></span></span><span><strong>System p before / after:</strong> <span id="outP"></span></span></div></div>
+<p class="hint">Ideal one-dimensional model, not a real measurement. Animation speed is adjusted for visibility; numeric final velocities use the exact settings.</p>
+</section></main><footer>MAPS Physics · self-contained classroom simulation · no login, network, or external assets required</footer>
+<script>
+'use strict';
+// Newtonian 1D two-body collisions: e=1 elastic, e=0 perfectly inelastic, e=0.5 partially inelastic.
+function calculateCollision(mR,uR,mB,uB,mode){
+ if(![mR,uR,mB,uB].every(Number.isFinite)||mR<=0||mB<=0)throw Error('Invalid mass or velocity');
+ const e=mode==='elastic'?1:mode==='stick'?0:mode==='partial'?.5:null;
+ if(e===null)throw Error('Invalid collision type');
+ const total=mR*uR+mB*uB;
+ const willMeet=uR>uB;
+ const vR=(total-mB*e*(uR-uB))/(mR+mB);
+ const vB=(total+mR*e*(uR-uB))/(mR+mB);
+ return {vR,vB,initialP:total,finalP:mR*vR+mB*vB,willMeet,e};
+}
+const $=id=>document.getElementById(id);
+const sliders=['mr','vr','mb','vb'];
+const value=()=>Object.fromEntries(sliders.map(k=>[k,Number($(k).value)]));
+const mode=()=>document.querySelector('[name=mode]:checked').value;
+const fmt=(v,d=2)=>Math.abs(v)<.0000001?(0).toFixed(d):(v>0?'+':'−')+Math.abs(v).toFixed(d);
+let runState={phase:'ready',raf:0,start:0,paused:0,offset:0,inputs:null,model:null,scale:0,preMs:0,afterMs:1200,xr0:0,xb0:0,xrHit:0};
+function showCart(xr,xb,vr,vb){
+ $('redCart').setAttribute('transform',`translate(${xr.toFixed(2)} 119)`);
+ $('blueCart').setAttribute('transform',`translate(${xb.toFixed(2)} 119)`);
+ $('redVel').setAttribute('x',(xr+55).toFixed(2));$('blueVel').setAttribute('x',(xb+55).toFixed(2));
+ $('redVel').textContent=fmt(vr,2)+' m/s';$('blueVel').textContent=fmt(vb,2)+' m/s';
+}
+function updateLabels(){const v=value();sliders.forEach(k=>{$(k+'out').textContent=k[0]==='m'?v[k].toFixed(2)+' kg':fmt(v[k],1)+' m/s'});
+ $('modeNote').textContent=mode()==='elastic'?'Elastic: an ideal rebound. The carts separate and total momentum is conserved.':mode()==='stick'?'Inelastic (stick): the carts latch together and share a final velocity.': 'Partial bounce: the carts rebound with half their incoming relative speed (e = 0.5).';}
+function status(s){$('status').textContent=s}
+function reset(){cancelAnimationFrame(runState.raf);runState={phase:'ready',raf:0,start:0,paused:0,offset:0,inputs:null,model:null,scale:0,preMs:0,afterMs:1200,xr0:0,xb0:0,xrHit:0};
+ showCart(245,565,value().vr,value().vb);$('results').style.display='none';$('run').disabled=false;$('run').textContent='Run collision';$('pause').disabled=true;$('pause').textContent='Pause';status('Set up your trial, then run the collision.');}
+function prepare(){reset();const p=value(),c=calculateCollision(p.mr,p.vr,p.mb,p.vb,mode());
+ if(!c.willMeet){status('No collision with these settings: the red cart on the left cannot catch the blue cart on the right. Choose red starting velocity greater than blue starting velocity.');return false;}
+ const maxspeed=Math.max(Math.abs(p.vr),Math.abs(p.vb),.5);
+ const scale=Math.min(57,255/(maxspeed*1.55));const preMs=1550;
+ const xrHit=405;const xbHit=515;
+ runState={phase:'running',raf:0,start:0,paused:0,offset:0,inputs:p,model:c,scale,preMs,afterMs:1250,xrHit,xr0:xrHit-p.vr*scale*(preMs/1000),xb0:xbHit-p.vb*scale*(preMs/1000)};
+ showCart(runState.xr0,runState.xb0,p.vr,p.vb);
+ $('run').disabled=true;$('pause').disabled=false;status('Carts approaching; watch the collision.');return true;
+}
+function finish(){const s=runState,c=s.model;showCart(s.xrHit+c.vR*s.scale*(s.afterMs/1000),s.xrHit+110+c.vB*s.scale*(s.afterMs/1000),c.vR,c.vB);$('outR').textContent=fmt(c.vR,2)+' m/s';$('outB').textContent=fmt(c.vB,2)+' m/s';$('outP').textContent=fmt(c.initialP,2)+' / '+fmt(c.finalP,2)+' kg·m/s';$('results').style.display='block';$('run').textContent='Run again';$('run').disabled=false;$('pause').disabled=true;s.phase='done';status(mode()==='stick'?'Collision complete: the two carts move together.':'Collision complete: the carts have separated.');}
+function frame(now){const s=runState;if(s.phase!=='running')return;if(!s.start)s.start=now;
+ const elapsed=now-s.start-s.offset,pre=s.preMs;let xr,xb,vr,vb;
+ if(elapsed<pre){const dt=elapsed/1000;xr=s.xr0+s.inputs.vr*s.scale*dt;xb=s.xb0+s.inputs.vb*s.scale*dt;vr=s.inputs.vr;vb=s.inputs.vb;}
+ else{const dt=Math.min((elapsed-pre)/1000,s.afterMs/1000);xr=s.xrHit+s.model.vR*s.scale*dt;xb=s.xrHit+110+s.model.vB*s.scale*dt;vr=s.model.vR;vb=s.model.vB;}
+ showCart(xr,xb,vr,vb);
+ if(elapsed<pre+s.afterMs)s.raf=requestAnimationFrame(frame);else finish();
+}
+$('run').addEventListener('click',()=>{if(prepare())runState.raf=requestAnimationFrame(frame)});
+$('pause').addEventListener('click',()=>{let s=runState;if(s.phase==='running'){cancelAnimationFrame(s.raf);s.phase='paused';s.paused=performance.now();$('pause').textContent='Resume';status('Paused.');}else if(s.phase==='paused'){s.offset+=performance.now()-s.paused;s.phase='running';$('pause').textContent='Pause';status('Running.');s.raf=requestAnimationFrame(frame)}});
+$('reset').addEventListener('click',reset);
+sliders.forEach(k=>$(k).addEventListener('input',()=>{updateLabels();reset()}));
+document.querySelectorAll('[name=mode]').forEach(input=>input.addEventListener('change',()=>{updateLabels();reset()}));
+updateLabels();reset();
+</script></body></html>
